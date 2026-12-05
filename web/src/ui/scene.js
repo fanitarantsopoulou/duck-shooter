@@ -35,7 +35,6 @@ export const SCENE_SVG = `
     <rect x="0" y="40" width="250" height="130" fill="#b36a35" stroke="#6d4420" stroke-width="4"/>
     <path d="M-10 40 H260 V14 H175 V-20 H75 V14 H-10 Z" fill="#c47a40" stroke="#6d4420" stroke-width="4" stroke-linejoin="round"/>
     <rect x="86" y="-8" width="78" height="26" rx="4" fill="#fff1c9" stroke="#6d4420" stroke-width="3"/>
-    <text x="125" y="11" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="17" fill="#6d4420">SALOON</text>
     <rect x="14" y="62" width="48" height="52" fill="#ffe9a8" stroke="#6d4420" stroke-width="3"/>
     <rect x="188" y="62" width="48" height="52" fill="#ffe9a8" stroke="#6d4420" stroke-width="3"/>
     <path d="M104 170 V108 H146 V170 Z" fill="#7a4524" stroke="#6d4420" stroke-width="3"/>
