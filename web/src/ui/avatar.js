@@ -39,7 +39,7 @@ const FACE = `
 
 // Cowboy hat and bandana, drawn on top of the hair (all kids get them).
 const HAT = `
-  <path d="M80 126 Q100 148 120 126 L100 164 Z" fill="#e63946" stroke="#9d1c28" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M79 136 Q100 148 121 136 L100 174 Z" fill="#e63946" stroke="#9d1c28" stroke-width="2.5" stroke-linejoin="round"/>
   <path d="M72 52 Q68 14 90 10 Q100 22 110 10 Q132 14 128 52 Z" fill="#a56a35" stroke="#5c3a18" stroke-width="3" stroke-linejoin="round"/>
   <path d="M72 52 H128 V43 H72 Z" fill="#5c3a18"/>
   <path d="M38 56 Q50 68 100 62 Q150 68 162 56 Q150 38 128 48 H72 Q50 38 38 56 Z" fill="#8b5a2b" stroke="#5c3a18" stroke-width="3" stroke-linejoin="round"/>`;

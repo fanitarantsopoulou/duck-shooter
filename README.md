@@ -1,6 +1,6 @@
 # duck-shooter
 
-A multiplication-table game for primary school, played in front of a webcam with hand gestures: cartoon cowboy ducks fly across a Wild West desert, each carrying a number. The pupil "shoots" the one with the right answer (1x1 to 10x10) with a finger gun, a closing hand, a pinch or a click, and the duck goes **ΜΠΟΥΜ!** in a cloud of confetti and feathers.
+A multiplication-table game for primary school, played in front of a webcam with hand gestures: cartoon cowboy ducks fly across a Wild West desert, each carrying a number. The pupil "shoots" the one with the right answer (1x1 to 10x10) by grabbing it: an open palm over the duck that closes into a fist (or a click, for testing). The duck then goes **ΜΠΟΥΜ!** in a cloud of confetti and feathers.
 
 - `web/` is the game (JavaScript, CSS, HTML, MediaPipe in the browser). See `web/README.md`.
 - `src/gesture_vision/` + `tests/` is the Python/OpenCV prototype it grew out of (kept as a tool for trying out gestures). Notes below.

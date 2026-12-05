@@ -1,7 +1,6 @@
 import { FAR_SPAN, mapRelative, raisedHands, reference } from "./gestures/body-pointer.js";
-import { PinchDetector } from "./gestures/pinch.js";
-import { FistTrigger, GunTrigger } from "./gestures/triggers.js";
-import { classifyPose, fingerExtensions, indexCurled, indexTip, isGun, palmCenter, pinchDistance, pinchPoint, thumbReach } from "./gestures/geometry.js";
+import { FistTrigger } from "./gestures/triggers.js";
+import { classifyPose, fingerExtensions, palmCenter } from "./gestures/geometry.js";
 
 const SMOOTHING = 0.35; // EMA weight of the previous cursor position
 const MARGIN_X = 0.12; // the outer part of the camera view is unreachable with the hand; stretch the rest to the screen
@@ -9,9 +8,8 @@ const MARGIN_Y = 0.1;
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 const MATCH_FRACTION = 0.35; // a hand keeps its slot if it moved less than this fraction of the screen width since the last frame
-const PINCH_AIM = 0.5; // thumb-index distance (palm units) below which the aim point moves to the pinch
-// The hand moves a little while it fires (the gun kicks up, a fist closes), so the shot goes where the cursor was just before.
-const AIM_LAG_MS = { gun: 130, fist: 150, pinch: 80 };
+// The hand moves a little while it closes, so the shot goes where the cursor was just before.
+const AIM_LAG_MS = 150;
 const TRAIL_MS = 400;
 
 /**
@@ -21,8 +19,8 @@ const TRAIL_MS = 400;
 export class Pointer {
   constructor(target) {
     // One slot per hand; a hand is matched to the slot it was nearest to in the previous frame.
-    this.slots = [0, 1].map(() => ({ pinch: new PinchDetector(), gun: new GunTrigger(), fist: new FistTrigger(), wasPinching: false, cursor: null, trail: [], state: null }));
-    this.enabled = { gun: true, fist: true, pinch: true }; // which gestures shoot (teacher settings)
+    this.slots = [0, 1].map(() => ({ fist: new FistTrigger(), cursor: null, trail: [], state: null }));
+    this.enabled = { fist: true }; // which gestures shoot (teacher settings)
     this.dwellMode = "far"; // "far": only a pupil too far for the fingers to be seen; "always"; "never"
     this.handSeenAt = -Infinity;
     this.ref = null; // the pupil's shoulders {mx, my, span, frac} from the latest pose, and when it was seen
@@ -63,17 +61,14 @@ export class Pointer {
     const items = hands.map((hand) => {
       const ext = fingerExtensions(hand.world);
       const pose = classifyPose(ext);
-      const gun = isGun(ext);
-      const blocked = pose === "fist" || indexCurled(ext); // in a fist the thumb rests on the index finger; that is not a pinch
-      // Aim with the fingertip of a finger gun, the pinch point of a pinch, otherwise the middle of the palm.
-      const p = gun ? indexTip(hand.image) : !blocked && pinchDistance(hand.world) < PINCH_AIM ? pinchPoint(hand.image) : palmCenter(hand.image);
+      const p = palmCenter(hand.image); // the middle of the palm stays put while the hand closes
       const pos = far
         ? mapRelative(p, this.ref, this.vw, this.vh, width, height)
         : {
             x: clamp01((1 - p.x - MARGIN_X) / (1 - 2 * MARGIN_X)) * width, // 1 - x: selfie view
             y: clamp01((p.y - MARGIN_Y) / (1 - 2 * MARGIN_Y)) * height,
           };
-      return { hand, ext, pose, gun, blocked, x: pos.x, y: pos.y };
+      return { hand, ext, pose, x: pos.x, y: pos.y };
     });
 
     // Greedy matching: closest (hand, slot) pairs first; whatever is left takes a free slot.
@@ -103,16 +98,13 @@ export class Pointer {
     this.slots.forEach((slot, j) => {
       const i = [...slotOf].find(([, k]) => k === j)?.[0];
       if (i === undefined) {
-        slot.pinch.update(null);
-        slot.gun.reset();
         slot.fist.reset();
-        slot.wasPinching = false;
         slot.cursor = null;
         slot.trail = [];
         slot.state = null;
         return;
       }
-      const { hand, ext, pose, gun, blocked, x, y } = items[i];
+      const { ext, pose, x, y } = items[i];
       this.handSeenAt = nowMs;
       slot.cursor = slot.cursor
         ? { x: SMOOTHING * slot.cursor.x + (1 - SMOOTHING) * x, y: SMOOTHING * slot.cursor.y + (1 - SMOOTHING) * y }
@@ -120,20 +112,12 @@ export class Pointer {
       slot.trail.push({ t: nowMs, ...slot.cursor });
       while (slot.trail.length && nowMs - slot.trail[0].t > TRAIL_MS) slot.trail.shift();
 
-      const reach = thumbReach(hand.world);
-      const pinching = slot.pinch.update(blocked ? Infinity : pinchDistance(hand.world));
-      const fired = [];
-      if (slot.gun.update(gun, reach, nowMs) && this.enabled.gun) fired.push("gun");
-      if (slot.fist.update(pose, nowMs) && this.enabled.fist) fired.push("fist");
-      if (pinching && !slot.wasPinching && this.enabled.pinch) fired.push("pinch");
-      slot.wasPinching = pinching;
-      if (fired.length) {
-        const at = this.aimAt(slot, nowMs - Math.max(...fired.map((k) => AIM_LAG_MS[k])));
-        this.shots.push({ ...at, source: "hand", by: fired[0] });
+      if (slot.fist.update(pose, nowMs) && this.enabled.fist) {
+        this.shots.push({ ...this.aimAt(slot, nowMs - AIM_LAG_MS), source: "hand" });
       }
 
-      slot.state = { id: j, ...slot.cursor, pose, gun, source: "hand", dwell: this.dwellMode === "always" };
-      debug.push(`hand ${j}: ${gun ? "gun" : pose} ext=${ext.map((e) => e.toFixed(1)).join("/")} thumb=${reach.toFixed(2)}${slot.gun.armed ? " ARMED" : ""} pinch=${pinchDistance(hand.world).toFixed(2)}`);
+      slot.state = { id: j, ...slot.cursor, pose, source: "hand", dwell: this.dwellMode === "always" };
+      debug.push(`hand ${j}: ${pose}${pose === "open" ? " (ready to close)" : ""} ext=${ext.map((e) => e.toFixed(1)).join("/")}`);
     });
     this.debug = debug.join("\n");
   }

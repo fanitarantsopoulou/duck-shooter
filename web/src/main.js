@@ -34,7 +34,7 @@ const play = new Play({
   },
 });
 const syncShooting = () => {
-  pointer.enabled = { gun: settings.gun, fist: settings.fist, pinch: settings.pinch };
+  pointer.enabled = { fist: settings.fist };
   pointer.dwellMode = settings.dwell;
 };
 syncShooting();
@@ -266,7 +266,7 @@ function frame(now) {
 }
 addEventListener("resize", () => play.resize(innerWidth, innerHeight));
 
-// Press D to see what the hand model reads (finger extensions, thumb distance): handy for tuning the gestures.
+// Press D to see what the hand model reads (finger extensions): handy for tuning the gestures.
 const debugBox = document.createElement("pre");
 debugBox.id = "debug";
 debugBox.hidden = true;

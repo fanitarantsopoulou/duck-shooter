@@ -1,4 +1,4 @@
-# Προπαίδεια στην Άγρια Δύση (browser game)
+# Μαθαίνουμε την προπαίδεια (browser game)
 
 Cowboy ducks fly across the screen, each with a number on a wooden plank. A sum like `6 × 7 = ?` is on the sign at the bottom: shoot the duck with the right answer. Runs entirely in the browser (MediaPipe Tasks Vision); the camera feed never leaves the computer and is never shown.
 
@@ -15,27 +15,25 @@ npm run dev        # http://localhost:5173 (the first run downloads ~8 MB of mod
 `npm run build` makes a static site in `dist/`; `npm test` runs the unit tests.
 
 ## How to shoot
-Several gestures work at once; the teacher can switch each one off in the settings (gear or `T`).
+Hold an **open palm** over the duck with the right answer, then **close it into a fist** (like grabbing the duck). The shot goes where the palm was just before it closed.
 
-| Gesture | How |
+Other ways, for the teacher to enable in the settings (gear or `T`):
+
+| Way | How |
 |---|---|
-| 👉 Finger gun | Point the index finger at the duck (other fingers folded, thumb up), then **lower the thumb**. The shot goes where the finger pointed just before, so the little kick of the hand does not matter. |
-| ✋➜✊ Grab | Open palm over the duck, then close it into a fist. |
-| 🤏 Pinch | Thumb and index together. |
 | ⏱ Hold | Keep the hand over a duck for 0.3 s. By default only when the pupil stands too far for fingers to be seen (settings: far / always / never). |
 | 🖱 Click | Mouse, for testing without a camera. |
 
 Other controls: pause (`Space`), restart (`R`), skip (`N`), speed (`-` / `+`), sound (`M`), fullscreen (`F`). Choose one multiplication table or all of them, and the number of questions, on the start screen.
 
-## Tuning the gestures
-Press `D` in the game to see what the hand model reads for each hand: finger extensions (index/middle/ring/pinky), the thumb distance, and whether the gun is cocked (ARMED).
+## Tuning the gesture
+Press `D` in the game to see what the hand model reads for each hand: the pose (open / fist / other) and the finger extensions (index/middle/ring/pinky).
 
 | What | Where |
 |---|---|
-| Thumb up / down thresholds (palm units) | `GunTrigger` in `src/gestures/triggers.js` (`up` 0.8, `down` 0.55) |
-| Finger-gun pose | `GUN_INDEX_MIN`, `GUN_OTHERS_MAX` in `src/gestures/geometry.js` |
+| How open / closed counts | `CURLED_MAX`, `EXTENDED_MIN` in `src/gestures/geometry.js` |
 | Open-to-fist timing | `FistTrigger` in `src/gestures/triggers.js` |
-| Aim delay per gesture | `AIM_LAG_MS` in `src/input.js` |
+| Aim delay | `AIM_LAG_MS` in `src/input.js` |
 | Hold time | `DWELL_S` in `src/game/play.js` |
 
 ## Code map

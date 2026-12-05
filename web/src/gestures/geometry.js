@@ -1,9 +1,8 @@
-// Per-frame hand features. Port of src/gesture_vision/features/geometry.py.
+// Per-frame hand features (a port of the useful parts of src/gesture_vision/features/geometry.py).
 // `world` / `image` are arrays of 21 {x, y, z} as returned by MediaPipe.
 
 export const L = {
   WRIST: 0,
-  THUMB_TIP: 4,
   INDEX_MCP: 5,
   INDEX_TIP: 8,
   MIDDLE_MCP: 9,
@@ -21,25 +20,6 @@ const FINGERS = [
   [L.RING_MCP, L.RING_TIP],
   [L.PINKY_MCP, L.PINKY_TIP],
 ];
-
-/** Thumb tip to index tip, in palm units (wrist -> middle MCP == 1). ~0.1-0.2 when pinched. */
-export function pinchDistance(world) {
-  const palm = dist(world[L.WRIST], world[L.MIDDLE_MCP]) || 1e-6;
-  return dist(world[L.THUMB_TIP], world[L.INDEX_TIP]) / palm;
-}
-
-/** Midpoint of thumb and index tips in image coordinates ([0, 1]). */
-export function pinchPoint(image) {
-  const a = image[L.THUMB_TIP];
-  const b = image[L.INDEX_TIP];
-  return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
-}
-
-/** Tip of the index finger in image coordinates: where a "finger gun" is aimed. */
-export function indexTip(image) {
-  const p = image[L.INDEX_TIP];
-  return { x: p.x, y: p.y };
-}
 
 /** Middle of the palm (wrist + the four finger bases) in image coordinates: stays put when the hand opens or closes. */
 export function palmCenter(image) {
@@ -60,17 +40,4 @@ export function classifyPose(ext) {
   if (ext.every((e) => e < CURLED_MAX)) return "fist";
   if (ext.every((e) => e > EXTENDED_MIN)) return "open";
   return "other";
-}
-
-export const indexCurled = (ext) => ext[0] < CURLED_MAX;
-
-// "Finger gun": index straight, the other three fingers folded into the palm, the thumb free (up = cocked, down = fired).
-const GUN_INDEX_MIN = 1.5;
-const GUN_OTHERS_MAX = 1.5;
-export const isGun = (ext) => ext[0] > GUN_INDEX_MIN && ext.slice(1).every((e) => e < GUN_OTHERS_MAX);
-
-/** Thumb tip to the base of the index finger, in palm units. ~1 with the thumb up (cocked), ~0.3-0.5 with it folded down. */
-export function thumbReach(world) {
-  const palm = dist(world[L.WRIST], world[L.MIDDLE_MCP]) || 1e-6;
-  return dist(world[L.THUMB_TIP], world[L.INDEX_MCP]) / palm;
 }

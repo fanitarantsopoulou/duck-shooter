@@ -1,7 +1,7 @@
 const KEY = "duck-shooter-settings";
 const DEFAULTS = {
   avatar: "girl", rounds: 10, speed: 1, table: "all", autoStart: false, sound: true, enterWidth: 0.14, showPreview: false, cameraId: "",
-  gun: true, fist: true, pinch: true, // which gestures shoot
+  fist: true, // the open-palm-closes-into-a-fist gesture shoots
   dwell: "far", // hold-over-a-duck shooting: "far" (pupil too far for fingers), "always" or "never"
 };
 
@@ -55,7 +55,7 @@ export function initSettingsPanel(settings, { onChange }) {
   preview.checked = settings.showPreview;
   preview.addEventListener("change", () => set("showPreview", preview.checked));
 
-  for (const key of ["gun", "fist", "pinch"]) {
+  for (const key of ["fist"]) {
     const box = document.getElementById(`set-${key}`);
     box.checked = settings[key];
     box.addEventListener("change", () => set(key, box.checked));

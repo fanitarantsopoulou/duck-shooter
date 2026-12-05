@@ -74,13 +74,13 @@ export class Play {
 
   resize(w, h) {
     this.size = { w, h };
-    const dw = Math.min(250, Math.max(140, w * 0.15));
+    const dw = Math.min(230, Math.max(130, w * 0.14));
     for (const d of this.ducks) {
       d.w = dw;
-      d.h = dw * 0.773; // the drawing is 220 x 170
+      d.h = dw; // the drawing is 200 x 200
       d.el.style.width = `${d.w}px`;
       d.el.style.height = `${d.h}px`;
-      d.num.style.fontSize = `${d.h * (d.label.length > 2 ? 0.2 : 0.26)}px`;
+      d.num.style.fontSize = `${d.h * (d.label.length > 2 ? 0.16 : 0.2)}px`;
     }
   }
 
@@ -105,7 +105,6 @@ export class Play {
       const dir = Math.random() < 0.5 ? 1 : -1;
       const el = document.createElement("div");
       el.className = `duck${dir < 0 ? " left" : ""}`;
-      el.style.setProperty("--flap-delay", `${-Math.random() * 0.3}s`);
       el.innerHTML = `<div class="flip">${duckSvg()}</div>`;
       const num = document.createElement("span");
       num.className = "num";
