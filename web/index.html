@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="el">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Προπαίδεια στην Άγρια Δύση</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div id="stage">
+      <div id="scene"></div>
+
+      <div id="controls" data-ui hidden>
+        <button id="c-pause" type="button" title="Παύση (Space)">⏸</button>
+        <button id="c-restart" type="button" title="Από την αρχή (R)">↻</button>
+        <button id="c-skip" type="button" title="Επόμενη ερώτηση (N)">⏭</button>
+        <button id="c-slower" type="button" title="Πιο αργά (-)">🐢</button>
+        <button id="c-faster" type="button" title="Πιο γρήγορα (+)">🐇</button>
+        <button id="c-sound" type="button" title="Ήχος (M)">🔊</button>
+        <button id="c-stop" type="button" title="Τέλος (Esc)">⏹</button>
+      </div>
+      <div id="pause" data-ui hidden>
+        <h2>⏸ Παύση</h2>
+        <button id="p-resume" type="button">▶ Συνέχεια</button>
+        <button id="p-restart" type="button">↻ Από την αρχή</button>
+        <button id="p-stop" type="button">⏹ Τέλος</button>
+      </div>
+
+      <div id="hud" hidden><span id="score">⭐ 0</span></div>
+      <div id="avatar" hidden></div>
+      <div id="ducks"></div>
+      <div id="fx"></div>
+
+      <div id="bubble" hidden></div>
+      <div id="prompt" hidden><span class="small">Πόσο κάνει;</span><strong id="question"></strong></div>
+
+      <div id="idle">
+        <h1>Προπαίδεια στην Άγρια Δύση</h1>
+        <p id="idle-hint" class="wave"></p>
+        <ul id="how">
+          <li>👉 <b>Πιστόλι:</b> δείκτης προς την πάπια, κατέβασε τον αντίχειρα</li>
+          <li>✋➜✊ <b>Άρπαξέ την:</b> ανοιχτή παλάμη πάνω από την πάπια και κλείσ' τη γροθιά</li>
+          <li>🤏 <b>Τσίμπημα</b> αντίχειρα και δείκτη · 🖱 κλικ με το ποντίκι</li>
+        </ul>
+        <p id="credits">Παρακολούθηση χεριών: MediaPipe · η εικόνα της κάμερας δεν αποθηκεύεται ποτέ</p>
+        <p id="status" class="status">Φορτώνει η κάμερα…</p>
+      </div>
+
+      <div id="end" hidden>
+        <h2 id="end-title"></h2>
+        <p id="end-score"></p>
+        <p id="end-stars" aria-hidden="true"></p>
+        <div class="btns" data-ui>
+          <button id="e-replay" type="button">↻ Παίξε ξανά</button>
+          <button id="e-next" type="button">Επόμενος μαθητής</button>
+        </div>
+      </div>
+
+      <div id="setup" data-ui>
+        <label class="field">Όνομα μαθητή
+          <input id="pupil-name" type="text" maxlength="20" placeholder="(προαιρετικό)" autocomplete="off" />
+        </label>
+        <div class="seg" role="group" aria-label="Αγόρι ή κορίτσι">
+          <button type="button" data-avatar="girl">👧 Κορίτσι</button>
+          <button type="button" data-avatar="boy">👦 Αγόρι</button>
+        </div>
+        <label class="field inline">Προπαίδεια
+          <select id="table">
+            <option value="all">Όλες</option>
+            <option value="1">του 1</option>
+            <option value="2">του 2</option>
+            <option value="3">του 3</option>
+            <option value="4">του 4</option>
+            <option value="5">του 5</option>
+            <option value="6">του 6</option>
+            <option value="7">του 7</option>
+            <option value="8">του 8</option>
+            <option value="9">του 9</option>
+            <option value="10">του 10</option>
+          </select>
+        </label>
+        <label class="field inline">Ερωτήσεις
+          <input id="rounds" type="number" min="1" max="52" step="1" inputmode="numeric" />
+        </label>
+        <label class="field inline">Ταχύτητα
+          <input id="speed" type="range" min="0.5" max="1.6" step="0.1" />
+        </label>
+        <button id="start" type="button">▶ Έναρξη</button>
+      </div>
+
+      <div id="cursor" class="cursor" hidden></div>
+      <video id="cam" playsinline muted></video>
+
+      <button id="full" data-ui type="button" title="Πλήρης οθόνη (F)" aria-label="Πλήρης οθόνη">⛶</button>
+      <button id="gear" data-ui title="Ρυθμίσεις δασκάλου (T)" aria-label="Ρυθμίσεις δασκάλου">⚙</button>
+      <div id="settings" data-ui hidden>
+        <h2>Ρυθμίσεις δασκάλου</h2>
+        <label class="row">Απόσταση έναρξης
+          <input id="set-distance" type="range" min="0.06" max="0.3" step="0.01" />
+          <span class="hint">κοντά ← → μακριά</span>
+        </label>
+        <label class="row">Κάμερα
+          <select id="set-camera"></select>
+        </label>
+        <fieldset class="row">
+          <legend>Πώς πυροβολεί ο μαθητής</legend>
+          <label class="inline"><input id="set-gun" type="checkbox" /> 👉 Πιστόλι (κατεβάζω τον αντίχειρα)</label>
+          <label class="inline"><input id="set-fist" type="checkbox" /> ✋➜✊ Ανοιχτή παλάμη που κλείνει</label>
+          <label class="inline"><input id="set-pinch" type="checkbox" /> 🤏 Τσίμπημα</label>
+          <label class="inline">⏱ Κράτημα 0,3&nbsp;δλ
+            <select id="set-dwell">
+              <option value="far">μόνο από μακριά</option>
+              <option value="always">πάντα</option>
+              <option value="never">ποτέ</option>
+            </select>
+          </label>
+        </fieldset>
+        <label class="row inline"><input id="set-sound" type="checkbox" /> 🔊 Μουσική και ήχοι</label>
+        <label class="row inline"><input id="set-auto" type="checkbox" /> Αυτόματη έναρξη όταν πλησιάζει μαθητής</label>
+        <label class="row inline"><input id="set-preview" type="checkbox" /> Δείξε προεπισκόπηση κάμερας</label>
+        <p class="hint">Η εικόνα της κάμερας δεν εμφανίζεται ποτέ στο παιχνίδι ούτε αποθηκεύεται.</p>
+        <button id="set-close">Κλείσιμο</button>
+      </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

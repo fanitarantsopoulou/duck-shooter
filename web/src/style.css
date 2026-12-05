@@ -1,0 +1,177 @@
+:root {
+  --ink: #4a2c12;
+  --card: rgba(255, 244, 214, 0.88);
+  --lit: #ff9f1c;
+  font-family: "Trebuchet MS", "Segoe UI", "Comic Sans MS", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: #9edcff; color: var(--ink); }
+#stage { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; }
+#scene, #scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+[hidden] { display: none !important; }
+
+/* Ducks */
+#ducks, #fx { position: absolute; inset: 0; pointer-events: none; }
+.duck { position: absolute; left: 0; top: 0; will-change: transform; }
+.duck .flip { position: absolute; inset: 0; }
+.duck.left .flip { transform: scaleX(-1); }
+.duck svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 6px rgba(80, 40, 0, 0.3)); transition: filter 0.15s; }
+.duck .wing { transform-origin: 80px 78px; transform-box: view-box; animation: flap 0.32s ease-in-out infinite alternate; animation-delay: var(--flap-delay, 0s); }
+@keyframes flap { from { rotate: -34deg; } to { rotate: 14deg; } }
+.duck .num { /* the wooden number plank on the duck's belly; not mirrored with the duck */
+  position: absolute; left: 22%; top: 50%; width: 52%; height: 34%; display: grid; place-items: center;
+  background: #f6dfaa; border: 3px solid #6d4420; border-radius: 8px; box-shadow: 0 3px 0 #6d4420; color: #3b2410; font-weight: 900; line-height: 1;
+}
+.duck.left .num { left: 26%; }
+.duck.hover svg { filter: drop-shadow(0 0 12px #fff3b0) drop-shadow(0 0 4px #ff9f1c); }
+.duck::after { /* dwell ring */
+  content: ""; position: absolute; inset: -6%; border-radius: 50%; opacity: 0; pointer-events: none;
+  background: conic-gradient(var(--lit) calc(var(--dwell, 0) * 360deg), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 9px), #000 calc(100% - 8px));
+}
+.duck.hover::after { opacity: 1; }
+.duck.fade { opacity: 0; transition: opacity 0.6s; }
+.duck.enter { animation: enter 0.5s ease-out; }
+@keyframes enter { from { opacity: 0; } }
+
+/* The comic "ΜΠΟΥΜ!" */
+.bit { position: absolute; pointer-events: none; will-change: transform; }
+.boom { position: absolute; width: 0; height: 0; pointer-events: none; animation: boom-pop 0.8s ease-out forwards; }
+.boom::before { /* the starburst */
+  content: ""; position: absolute; left: -110px; top: -110px; width: 220px; height: 220px;
+  clip-path: polygon(50% 0%, 61% 25%, 85% 10%, 76% 36%, 100% 42%, 78% 58%, 96% 80%, 68% 74%, 62% 100%, 50% 80%, 38% 100%, 32% 74%, 4% 80%, 22% 58%, 0% 42%, 24% 36%, 15% 10%, 39% 25%);
+  background: #ffd93b;
+}
+.boom.good::before { background: #ffd93b; filter: drop-shadow(0 0 0 #e63946); }
+.boom.bad::before { background: #d9d4cc; }
+.boom span {
+  position: absolute; left: 0; top: 0; translate: -50% -50%; rotate: -8deg; white-space: nowrap; font-size: 44px; font-weight: 900; letter-spacing: 1px;
+  color: #e63946; -webkit-text-stroke: 2px #fff; paint-order: stroke fill; text-shadow: 0 3px 0 #9d1c28;
+}
+.boom.bad span { color: #6d6a66; text-shadow: 0 3px 0 #3d3a37; }
+@keyframes boom-pop { 0% { scale: 0.2; opacity: 0; } 25% { scale: 1.15; opacity: 1; } 60% { scale: 1; opacity: 1; } 100% { scale: 1.1; opacity: 0; } }
+
+/* Prompt sign at the bottom center */
+#prompt {
+  position: absolute; left: 50%; bottom: 3vh; translate: -50% 0; display: flex; flex-direction: column; align-items: center;
+  padding: 1vh 3vw 1.4vh; background: #fff7dd; border: 6px solid #8b5a2b; border-radius: 24px; box-shadow: 0 8px 0 #6d4420, 0 14px 24px rgba(0,0,0,0.25);
+}
+#prompt .small { font-size: clamp(14px, 2.2vh, 26px); font-weight: 700; opacity: 0.75; }
+#prompt strong { font-size: clamp(32px, 8vh, 96px); line-height: 1.05; letter-spacing: 0.05em; }
+#bubble {
+  position: absolute; left: 50%; bottom: 20vh; translate: -50% 0; padding: 1.2vh 2.4vw; border-radius: 40px;
+  background: #fff; font-size: clamp(20px, 4vh, 48px); font-weight: 800; box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+  animation: rise 0.35s ease-out;
+}
+#bubble.good { background: #d8ffd0; }
+@keyframes rise { from { opacity: 0; translate: -50% 20px; } }
+
+/* Avatar and HUD */
+#avatar { position: absolute; left: 2.5vw; bottom: 1vh; height: 36vh; aspect-ratio: 200 / 340; transform-origin: 50% 100%; }
+#avatar svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.2)); }
+#avatar svg { animation: sway 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+/* live: the avatar copies the pupil's body (body.js sets its transform and arm angles) */
+#avatar.live { left: 0; top: 0; bottom: auto; width: 200px; height: 340px; aspect-ratio: auto; transform-origin: 0 0; pointer-events: none; }
+#avatar.live svg { animation: none; }
+#avatar.live .arm-l, #avatar.live .arm-r { transition: none; }
+#avatar .eyes { transform-origin: 100px 85px; transform-box: view-box; animation: blink 4.5s infinite; }
+#avatar .arm-l, #avatar .arm-r { transition: rotate 0.35s ease-out; }
+#avatar .mouth { transform-origin: 100px 107px; transform-box: view-box; }
+/* poses, set by the game (play.js): winning, "oops" */
+#avatar.pose-win .arm-r { rotate: -165deg; }
+#avatar.pose-win .arm-l { rotate: 165deg; }
+#avatar.pose-win svg { animation: jump 0.6s ease-out 2; }
+#avatar.pose-oops .arm-r { rotate: -35deg; }
+#avatar.pose-oops .arm-l { rotate: 35deg; }
+#avatar.pose-oops .mouth { transform: scaleY(-1); }
+#avatar.pose-oops svg { animation: shrug 0.9s ease-in-out; }
+@keyframes sway { 50% { rotate: 1.8deg; } }
+@keyframes blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes jump { 40% { translate: 0 -5vh; } }
+@keyframes shrug { 25%, 75% { translate: 0 -1.6vh; scale: 1 0.97; } }
+#hud { position: absolute; left: 2.5vw; top: 3vh; padding: 0.6vh 1.6vw; border-radius: 30px; background: var(--card); font-size: clamp(20px, 4vh, 44px); font-weight: 800; }
+
+/* Idle screen */
+#idle { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 2vw 0 300px; }
+#idle h1 { margin: 0; font-size: clamp(36px, 9vh, 110px); color: #fff; text-shadow: 0 4px 0 #b3541a, 0 8px 18px rgba(0,0,0,0.25); }
+#idle .wave { margin: 2vh 0 0; font-size: clamp(22px, 5vh, 56px); font-weight: 800; background: var(--card); padding: 1.2vh 2.4vw; border-radius: 40px; animation: bob 1.8s ease-in-out infinite; }
+#idle .status { margin-top: 3vh; font-size: clamp(14px, 2.2vh, 22px); background: rgba(255,255,255,0.7); padding: 0.6vh 1.2vw; border-radius: 20px; }
+#idle #how { list-style: none; margin: 2vh 0 0; padding: 1vh 1.6vw; border-radius: 20px; background: var(--card); text-align: left; font-size: clamp(14px, 2.4vh, 24px); line-height: 1.5; }
+#idle.gone { display: none; }
+@keyframes bob { 50% { translate: 0 -12px; } }
+
+/* Cursor and camera */
+.cursor {
+  position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none;
+  border: 5px solid var(--lit); background: rgba(255, 255, 255, 0.35); box-shadow: 0 2px 10px rgba(0,0,0,0.3); transition: scale 0.1s, background 0.1s;
+}
+.cursor::before, .cursor::after { content: ""; position: absolute; background: var(--lit); }
+.cursor::before { left: 50%; top: -12px; bottom: -12px; width: 4px; translate: -50% 0; }
+.cursor::after { top: 50%; left: -12px; right: -12px; height: 4px; translate: 0 -50%; }
+#cam { position: fixed; right: 12px; bottom: 56px; width: 240px; border-radius: 12px; transform: scaleX(-1); opacity: 0; pointer-events: none; z-index: 5; }
+#cam.preview { opacity: 1; }
+
+/* Teacher settings */
+#full { position: absolute; right: 56px; bottom: 10px; z-index: 6; width: 40px; height: 40px; border-radius: 50%; border: 0; font-size: 22px; background: rgba(255,255,255,0.5); color: var(--ink); opacity: 0.4; cursor: pointer; }
+#full:hover { opacity: 1; }
+#credits { position: absolute; left: 330px; right: 70px; bottom: 1.5vh; margin: 0; text-align: center; font-size: 12px; opacity: 0.8; color: #123; }
+#gear { position: absolute; right: 10px; bottom: 10px; z-index: 6; width: 40px; height: 40px; border-radius: 50%; border: 0; font-size: 22px; background: rgba(255,255,255,0.5); color: var(--ink); opacity: 0.4; cursor: pointer; }
+#gear:hover { opacity: 1; }
+#settings { position: absolute; z-index: 7; right: 16px; bottom: 60px; width: 360px; max-height: calc(100vh - 80px); overflow-y: auto; padding: 16px 18px; border-radius: 18px; background: #fff; box-shadow: 0 10px 40px rgba(0,0,0,0.35); cursor: default; font-size: 16px; }
+#settings h2 { margin: 0 0 8px; font-size: 20px; }
+#settings fieldset { border: 1px solid #e6d3ad; border-radius: 10px; margin: 0 0 10px; padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; font-weight: 400; }
+#settings legend { font-weight: 700; padding: 0 4px; }
+#settings label.inline { display: flex; align-items: center; gap: 8px; }
+#settings .row { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; font-weight: 700; }
+#settings .row.inline { flex-direction: row; align-items: center; gap: 8px; }
+#settings .hint { font-size: 13px; font-weight: 400; opacity: 0.7; }
+#settings button { padding: 8px 16px; border-radius: 10px; border: 0; background: var(--ink); color: #fff; font-size: 16px; cursor: pointer; }
+#settings select { font-size: 15px; padding: 4px; }
+#settings, #settings * { cursor: auto; }
+#settings button, #settings input, #settings select { cursor: pointer; }
+
+/* Idle-screen setup panel (teacher) */
+#setup {
+  position: absolute; left: 16px; bottom: 16px; z-index: 6; width: 290px; display: flex; flex-direction: column; gap: 10px;
+  padding: 14px 16px; border-radius: 18px; background: var(--card); box-shadow: 0 8px 24px rgba(80, 40, 10, 0.25); cursor: default; font-size: 16px;
+}
+#setup, #setup * { cursor: auto; }
+#setup button, #setup input { cursor: pointer; }
+#setup input[type="text"] { cursor: text; }
+#setup .field { display: flex; flex-direction: column; gap: 4px; font-weight: 700; }
+#setup .field.inline { flex-direction: row; align-items: center; justify-content: space-between; }
+#setup input { font: inherit; padding: 6px 10px; border: 2px solid #e0c48e; border-radius: 10px; color: var(--ink); background: #fff; }
+#setup input[type="number"] { width: 5em; text-align: center; }
+#setup input[type="range"] { width: 9em; padding: 0; border: 0; background: none; }
+#setup .seg { display: flex; gap: 8px; }
+#setup .seg button { flex: 1; padding: 10px 6px; border: 3px solid #e0c48e; border-radius: 12px; background: #fff; color: var(--ink); font: inherit; font-weight: 700; }
+#setup .seg button.on { border-color: var(--lit); background: #fff1d6; }
+
+/* End screen */
+#end { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+#end h2 { margin: 0; font-size: clamp(36px, 10vh, 120px); color: #fff; text-shadow: 0 4px 0 #b3541a, 0 8px 18px rgba(0,0,0,0.25); }
+#end p { margin: 1.5vh 0 0; font-size: clamp(20px, 4.5vh, 52px); font-weight: 800; background: var(--card); padding: 1vh 2.4vw; border-radius: 40px; }
+#end #end-stars { background: none; font-size: clamp(30px, 8vh, 90px); }
+
+/* Session controls and pause screen */
+#controls { position: absolute; z-index: 6; top: 2vh; left: 50%; translate: -50% 0; display: flex; gap: 8px; padding: 6px 10px; border-radius: 30px; background: rgba(255,255,255,0.55); opacity: 0.55; transition: opacity 0.2s; }
+#controls:hover { opacity: 1; }
+#controls, #controls * { cursor: auto; }
+#controls button, #pause button, #end .btns button {
+  min-width: 44px; height: 44px; padding: 0 14px; border: 0; border-radius: 22px; background: #fff; color: var(--ink); font: inherit; font-size: 20px; font-weight: 800; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+#controls button:hover, #pause button:hover, #end .btns button:hover { background: #fff1d6; }
+#pause { position: absolute; z-index: 5; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; background: rgba(80, 40, 10, 0.45); backdrop-filter: blur(6px); }
+#pause, #pause * { cursor: auto; }
+#pause h2 { margin: 0 0 1vh; font-size: clamp(36px, 10vh, 110px); color: #fff; text-shadow: 0 4px 0 #b3541a; }
+#pause button { height: auto; padding: 1.2vh 3vw; font-size: clamp(20px, 4vh, 44px); border-radius: 40px; }
+#end { pointer-events: none; }
+#end .btns { display: flex; gap: 12px; margin-top: 3vh; pointer-events: auto; cursor: auto; }
+#end .btns button { height: auto; padding: 1vh 2vw; font-size: clamp(18px, 3.4vh, 38px); border-radius: 40px; }
+
+#setup #start { padding: 12px; border: 0; border-radius: 14px; background: #2e9a3f; color: #fff; font: inherit; font-size: 20px; font-weight: 800; box-shadow: 0 4px 0 #1f6e2c; }
+#setup #start:hover { background: #38b04b; }
+
+#setup select { font: inherit; padding: 4px 8px; border: 2px solid #e0c48e; border-radius: 10px; color: var(--ink); background: #fff; cursor: pointer; }
+#debug { position: absolute; z-index: 9; left: 8px; top: 8px; margin: 0; padding: 6px 10px; border-radius: 8px; background: rgba(0,0,0,0.7); color: #9f9; font: 13px/1.4 ui-monospace, Menlo, monospace; white-space: pre; pointer-events: none; }
